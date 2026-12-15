@@ -1,0 +1,16 @@
+# Dependencies and generated output
+node_modules/
+**/node_modules/
+**/.angular/cache/
+**/target/
+**/dist/
+**/build/
+
+# IDE and local configuration
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+
+/Gestion Redez-Vous/src/main/resources/application.properties
