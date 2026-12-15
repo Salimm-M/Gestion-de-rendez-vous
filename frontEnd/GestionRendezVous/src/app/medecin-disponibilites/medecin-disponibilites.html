@@ -1,0 +1,41 @@
+<section class="schedule-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Mon planning</p>
+      <h1>Mes créneaux</h1>
+      <p class="description">Ajoutez les heures disponibles pour chaque jour de la semaine.</p>
+    </div>
+    <button type="button" class="save" (click)="enregistrer()" [disabled]="chargement || enregistrement">
+      {{ enregistrement ? 'Enregistrement...' : 'Enregistrer le planning' }}
+    </button>
+  </header>
+
+  <p class="error" *ngIf="erreur" role="alert">{{ erreur }}</p>
+  <p class="success" *ngIf="succes" role="status">{{ succes }}</p>
+  <p class="loading" *ngIf="chargement">Chargement de votre planning...</p>
+
+  <p class="hint">Chaque créneau dure 30 minutes et se répète chaque semaine. Les créneaux déjà réservés ne seront pas proposés aux patients.</p>
+
+  <div class="days">
+    <article class="day-card" *ngFor="let jour of jours">
+      <div class="day-heading">
+        <h2>{{ jour.nom }}</h2>
+        <span>{{ creneaux[jour.code].length }} créneau(x)</span>
+      </div>
+      <div class="add-slot">
+        <label [for]="'heure-' + jour.code">Heure de début</label>
+        <div class="add-controls">
+          <input [id]="'heure-' + jour.code" type="time" [(ngModel)]="nouvelleHeure[jour.code]" [name]="'heure-' + jour.code">
+          <button type="button" class="add" (click)="ajouterCreneau(jour.code)">Ajouter</button>
+        </div>
+      </div>
+      <div class="slots" *ngIf="creneaux[jour.code].length; else noSlots">
+        <span class="slot" *ngFor="let heure of creneaux[jour.code]">
+          {{ heure }} – {{ heureFin(heure) }}
+          <button type="button" (click)="retirerCreneau(jour.code, heure)" [attr.aria-label]="'Supprimer ' + heure">×</button>
+        </span>
+      </div>
+      <ng-template #noSlots><p class="empty">Aucun créneau défini.</p></ng-template>
+    </article>
+  </div>
+</section>

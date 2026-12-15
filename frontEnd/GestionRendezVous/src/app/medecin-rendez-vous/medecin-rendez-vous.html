@@ -1,0 +1,113 @@
+<section class="appointments-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestion médicale</p>
+      <h1>{{ filtreStatut === 'TERMINE' ? 'Ordonnances et consultations terminées' : 'Mes rendez-vous' }}</h1>
+    </div>
+    <button type="button" class="refresh" (click)="charger()" [disabled]="chargement">Actualiser</button>
+  </header>
+
+  <section class="filters">
+    <label><span>Statut</span><select [(ngModel)]="filtreStatut">
+      <option value="">Tous les statuts</option>
+      <option value="EN_ATTENTE">En attente</option>
+      <option value="CONFIRME">Confirmés</option>
+      <option value="TERMINE">Terminés</option>
+      <option value="ANNULE">Annulés</option>
+    </select></label>
+    <label><span>Date</span><input type="date" [(ngModel)]="filtreDate"></label>
+  </section>
+
+  <p class="error" *ngIf="erreur" role="alert">{{ erreur }}</p>
+  <p class="loading" *ngIf="chargement">Chargement des rendez-vous...</p>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Patient</th><th>Date et heure</th><th>Motif</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let rdv of rendezVousFiltres">
+            <td>{{ rdv.patientPrenom }} {{ rdv.patientNom }}</td>
+            <td>{{ formatDate(rdv.dateHeure) }}</td>
+            <td>{{ rdv.motif || 'Non renseigné' }}</td>
+            <td><span class="badge" [attr.data-status]="rdv.statut">{{ statutLabel(rdv.statut) }}</span></td>
+            <td class="actions">
+              <button type="button" class="detail" (click)="voirDetails(rdv)">Détails</button>
+              <button type="button" class="confirm" *ngIf="rdv.statut === 'EN_ATTENTE'" (click)="confirmer(rdv)" [disabled]="actionEnCours === rdv.id">Confirmer</button>
+              <button type="button" class="refuse" *ngIf="rdv.statut === 'EN_ATTENTE'" (click)="refuser(rdv)" [disabled]="actionEnCours === rdv.id">Refuser</button>
+              <button type="button" class="finish" *ngIf="rdv.statut === 'CONFIRME'" (click)="terminer(rdv)" [disabled]="actionEnCours === rdv.id">Terminer</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" *ngIf="!chargement && rendezVousFiltres.length === 0">Aucun rendez-vous ne correspond aux filtres.</p>
+  </div>
+
+  <section class="details" *ngIf="rendezVousSelectionne as rdv">
+    <h2>Détails du rendez-vous</h2>
+    <p><strong>Patient :</strong> {{ rdv.patientPrenom }} {{ rdv.patientNom }}</p>
+    <p><strong>Date :</strong> {{ formatDate(rdv.dateHeure) }}</p>
+    <p><strong>Motif :</strong> {{ rdv.motif || 'Non renseigné' }}</p>
+    <p><strong>Statut :</strong> {{ statutLabel(rdv.statut) }}</p>
+
+    <section class="prescription" *ngIf="rdv.statut === 'TERMINE'">
+      <div class="prescription-heading">
+        <div><p class="eyebrow">Après consultation</p><h3>Ordonnance médicale</h3></div>
+        <button type="button" class="prescribe" *ngIf="!editionOrdonnance"
+          (click)="commencerOrdonnance()">
+          {{ ordonnance ? 'Modifier l’ordonnance' : 'Créer une ordonnance' }}
+        </button>
+      </div>
+      <p class="loading" *ngIf="ordonnanceChargement">Chargement de l’ordonnance...</p>
+      <p class="error" *ngIf="ordonnanceErreur" role="alert">{{ ordonnanceErreur }}</p>
+
+      <div class="prescription-list" *ngIf="ordonnance && !editionOrdonnance">
+        <p class="prescription-date">Émise le {{ formatDate(ordonnance.dateCreation) }}</p>
+        <article class="medicine" *ngFor="let medicament of ordonnance.medicaments">
+          <strong>{{ medicament.nom }}</strong>
+          <span>{{ medicament.dosage }} · {{ medicament.frequence }} · {{ medicament.duree }}</span>
+          <small *ngIf="medicament.consignes">{{ medicament.consignes }}</small>
+        </article>
+      </div>
+      <p class="empty" *ngIf="!ordonnance && !ordonnanceChargement && !editionOrdonnance && !ordonnanceErreur">
+        Aucune ordonnance n’a encore été enregistrée.
+      </p>
+
+      <div class="prescription-form" *ngIf="editionOrdonnance">
+        <article class="medicine-fields" *ngFor="let medicament of medicamentsForm; let i = index">
+          <div class="medicine-title">
+            <strong>Médicament {{ i + 1 }}</strong>
+            <button type="button" class="remove-medicine" *ngIf="medicamentsForm.length > 1"
+              (click)="supprimerMedicament(i)">Supprimer</button>
+          </div>
+          <label>Nom du médicament
+            <input [(ngModel)]="medicament.nom" [name]="'medicament-nom-' + i" maxlength="150">
+          </label>
+          <div class="medicine-grid">
+            <label>Dosage
+              <input [(ngModel)]="medicament.dosage" [name]="'medicament-dosage-' + i" maxlength="100" placeholder="Ex. 500 mg">
+            </label>
+            <label>Fréquence
+              <input [(ngModel)]="medicament.frequence" [name]="'medicament-frequence-' + i" maxlength="100" placeholder="Ex. 2 fois par jour">
+            </label>
+            <label>Durée
+              <input [(ngModel)]="medicament.duree" [name]="'medicament-duree-' + i" maxlength="100" placeholder="Ex. 7 jours">
+            </label>
+          </div>
+          <label>Consignes (facultatif)
+            <textarea [(ngModel)]="medicament.consignes" [name]="'medicament-consignes-' + i" maxlength="500" rows="2"></textarea>
+          </label>
+        </article>
+        <div class="prescription-actions">
+          <button type="button" class="add-medicine" (click)="ajouterMedicament()">Ajouter un médicament</button>
+          <button type="button" class="prescribe" (click)="enregistrerOrdonnance()" [disabled]="enregistrementOrdonnance">
+            {{ enregistrementOrdonnance ? 'Enregistrement...' : 'Enregistrer l’ordonnance' }}
+          </button>
+          <button type="button" class="cancel-edit" (click)="editionOrdonnance = false" [disabled]="enregistrementOrdonnance">Annuler</button>
+        </div>
+      </div>
+    </section>
+    <button type="button" (click)="rendezVousSelectionne = null">Fermer</button>
+  </section>
+</section>

@@ -1,0 +1,114 @@
+<section class="chat-page">
+  <header class="chat-header">
+    <div>
+      <p class="eyebrow">Outil d’administration</p>
+      <h1>Assistant IA</h1>
+      <p class="subtitle">Posez vos questions à l’assistant médical.</p>
+    </div>
+    <div class="assistant-status">
+      <span class="status-dot"></span>
+      Assistant disponible
+    </div>
+  </header>
+
+  <section class="chat-card" aria-label="Conversation avec l’assistant médical">
+    <div class="conversation" #conversation aria-live="polite">
+      <article
+        *ngFor="let message of messages"
+        class="message-row"
+        [class.message-row-user]="message.role === 'user'">
+        <div class="avatar" *ngIf="message.role === 'assistant'">
+          <mat-icon aria-hidden="true">medical_services</mat-icon>
+        </div>
+        <div class="message-bubble" [class.user-bubble]="message.role === 'user'" [class.assistant-bubble]="message.role === 'assistant'">
+          <span class="message-author">
+            {{ message.role === 'user' ? 'Vous' : 'Assistant médical' }}
+          </span>
+          <ng-container *ngIf="message.role === 'user'; else assistantContent">
+            <p class="message-text">{{ message.texte }}</p>
+          </ng-container>
+          <ng-template #assistantContent>
+            <div class="response-content">
+              <ng-container *ngFor="let bloc of message.blocs">
+                <h2 *ngIf="bloc.type === 'heading'" [class.subheading]="bloc.niveau === 3">
+                  {{ bloc.texte }}
+                </h2>
+                <p *ngIf="bloc.type === 'paragraph'" class="response-paragraph">{{ bloc.texte }}</p>
+                <ul *ngIf="bloc.type === 'list' && !bloc.numero" class="response-list">
+                  <li *ngFor="let element of bloc.elements">{{ element }}</li>
+                </ul>
+                <ol *ngIf="bloc.type === 'list' && bloc.numero" class="response-list">
+                  <li *ngFor="let element of bloc.elements">{{ element }}</li>
+                </ol>
+                <div *ngIf="bloc.type === 'table'" class="table-wrap">
+                  <table class="response-table">
+                    <thead>
+                      <tr><th *ngFor="let entete of bloc.entetes">{{ entete }}</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let ligne of bloc.lignes">
+                        <td *ngFor="let cellule of ligne">{{ cellule }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <pre *ngIf="bloc.type === 'code'" class="response-code"><code>{{ bloc.texte }}</code></pre>
+              </ng-container>
+              <section *ngFor="let action of message.actionsEnAttente" class="action-confirmation">
+                <div class="action-confirmation-heading">
+                  <mat-icon aria-hidden="true">warning_amber</mat-icon>
+                  <strong>{{ action.terminee ? 'Action terminée' : 'Confirmation requise' }}</strong>
+                </div>
+                <p>{{ action.description }}</p>
+                <div class="action-buttons" *ngIf="!action.terminee">
+                  <button type="button" class="confirm-button" (click)="confirmerAction(action)" [disabled]="action.enCours">
+                    <mat-icon>check</mat-icon>
+                    {{ action.enCours ? 'Traitement...' : 'Confirmer' }}
+                  </button>
+                  <button type="button" class="cancel-button" (click)="annulerAction(action)" [disabled]="action.enCours">
+                    Annuler
+                  </button>
+                </div>
+                <p class="action-error" *ngIf="action.erreur" role="alert">{{ action.erreur }}</p>
+              </section>
+            </div>
+          </ng-template>
+        </div>
+        <div class="avatar user-avatar" *ngIf="message.role === 'user'">
+          <mat-icon aria-hidden="true">person</mat-icon>
+        </div>
+      </article>
+
+      <div class="message-row" *ngIf="chargement" aria-label="L’assistant prépare sa réponse">
+        <div class="avatar"><mat-icon aria-hidden="true">medical_services</mat-icon></div>
+        <div class="message-bubble typing">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <p class="error-message" *ngIf="erreur" role="alert">{{ erreur }}</p>
+
+    <form class="composer" (ngSubmit)="envoyer()">
+      <label class="sr-only" for="chat-question">Votre question</label>
+      <textarea
+        id="chat-question"
+        name="question"
+        [(ngModel)]="question"
+        rows="1"
+        maxlength="2000"
+        placeholder="Écrivez votre question..."
+        [disabled]="chargement"
+        (keydown.enter)="$event.preventDefault(); envoyer()"></textarea>
+      <button
+        type="submit"
+        aria-label="Envoyer le message"
+        [disabled]="chargement || !question.trim()">
+        <mat-icon>send</mat-icon>
+      </button>
+    </form>
+    <p class="disclaimer">Les réponses de l’assistant ne remplacent pas un avis médical professionnel.</p>
+  </section>
+</section>

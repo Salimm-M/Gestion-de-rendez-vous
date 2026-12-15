@@ -29,7 +29,7 @@ export class AdminMedecinsComponent implements OnInit {
   loading = false;
   message = '';
   erreur = '';
-  traitementId: number | null = null;
+  traitementId: string | null = null;
   recherche = '';
   specialiteSelectionnee = '';
   pageIndex = 0;
@@ -54,8 +54,8 @@ export class AdminMedecinsComponent implements OnInit {
         demande.utilisateur.telephone,
         demande.specialite,
         demande.numeroOrdre,
-        demande.utilisateur.adresse?.gouvernorat,
-        demande.utilisateur.adresse?.delegation
+        demande.utilisateur.gouvernorat,
+        demande.utilisateur.delegation
       ].join(' ').toLowerCase();
 
       return correspondSpecialite && informations.includes(terme);
@@ -92,7 +92,7 @@ export class AdminMedecinsComponent implements OnInit {
     });
   }
 
-  accepter(id: number): void {
+  accepter(id: string): void {
     if (!confirm('Voulez-vous vraiment accepter cette demande ?')) {
       return;
     }
@@ -115,7 +115,7 @@ export class AdminMedecinsComponent implements OnInit {
     });
   }
 
-  refuser(id: number): void {
+  refuser(id: string): void {
     if (!confirm('Voulez-vous vraiment refuser cette demande ?')) {
       return;
     }

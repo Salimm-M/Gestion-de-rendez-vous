@@ -1,0 +1,64 @@
+<div class="medecin-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/medecin/dashboard">
+      <span class="brand-icon"><mat-icon>medical_services</mat-icon></span>
+      <span><strong>Espace médecin</strong><small>Gestion des rendez-vous</small></span>
+    </a>
+
+    <nav class="navigation" aria-label="Navigation médecin">
+      <a routerLink="/medecin/dashboard" routerLinkActive="active">
+        <mat-icon>space_dashboard</mat-icon><span>Tableau de bord</span>
+      </a>
+      <a routerLink="/medecin/rendez-vous" routerLinkActive="active">
+        <mat-icon>event</mat-icon><span>Mes rendez-vous</span>
+      </a>
+      <a routerLink="/medecin/disponibilites" routerLinkActive="active">
+        <mat-icon>schedule</mat-icon><span>Mes créneaux</span>
+      </a>
+      <a routerLink="/medecin/rendez-vous" [queryParams]="{ statut: 'TERMINE' }" routerLinkActive="active">
+        <mat-icon>prescriptions</mat-icon><span>Ordonnances</span>
+      </a>
+    </nav>
+
+    <a class="back-link" routerLink="/"><mat-icon>arrow_back</mat-icon><span>Retour au site</span></a>
+  </aside>
+
+  <main class="content">
+    <header class="content-header">
+      <div class="notification-area">
+        <button type="button" class="notification-bell"
+          (click)="basculerNotifications()"
+          [attr.aria-expanded]="notificationsOuvertes"
+          aria-label="Ouvrir les notifications">
+          <mat-icon>notifications</mat-icon>
+          <span class="notification-count" *ngIf="notificationsNonLues > 0">
+            {{ notificationsNonLues > 99 ? '99+' : notificationsNonLues }}
+          </span>
+        </button>
+
+        <section class="notification-panel" *ngIf="notificationsOuvertes">
+          <div class="notification-heading">
+            <strong>Notifications</strong>
+            <button type="button" class="close-notifications"
+              (click)="notificationsOuvertes = false" aria-label="Fermer">×</button>
+          </div>
+          <p class="notification-error" *ngIf="notificationsErreur" role="alert">
+            {{ notificationsErreur }}
+          </p>
+          <p class="notification-empty" *ngIf="!notificationsErreur && notifications.length === 0">
+            Aucune notification pour le moment.
+          </p>
+          <button type="button" class="notification-item"
+            *ngFor="let notification of notifications"
+            [class.unread]="!notification.lue"
+            (click)="lireNotification(notification)">
+            <span class="unread-dot" *ngIf="!notification.lue"></span>
+            <span class="notification-message">{{ notification.message }}</span>
+            <small>{{ formatDate(notification.dateCreation) }}</small>
+          </button>
+        </section>
+      </div>
+    </header>
+    <router-outlet />
+  </main>
+</div>

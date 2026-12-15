@@ -1,0 +1,148 @@
+<section class="dashboard-page">
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">Vue d'ensemble</p>
+      <h1>Dashboard administrateur</h1>
+      <p class="subtitle">Suivez l'activité des rendez-vous et des comptes.</p>
+    </div>
+    <div class="header-icon" aria-hidden="true">
+      <mat-icon>space_dashboard</mat-icon>
+    </div>
+  </header>
+
+  <section class="filter-card" aria-label="Filtres du dashboard">
+    <div class="filter-heading">
+      <div>
+        <h2>Filtres</h2>
+        <p>Choisissez une période, une spécialité ou un médecin.</p>
+      </div>
+      <mat-icon aria-hidden="true">tune</mat-icon>
+    </div>
+
+    <div class="filter-fields">
+      <label>
+        <span>Période</span>
+        <select [ngModel]="periode" (ngModelChange)="choisirPeriode($event)">
+          <option value="aujourdHui">Aujourd'hui</option>
+          <option value="7jours">7 derniers jours</option>
+          <option value="30jours">30 derniers jours</option>
+          <option value="mois">Ce mois-ci</option>
+          <option value="personnalisee">Plage personnalisée</option>
+        </select>
+      </label>
+
+      <label *ngIf="periode === 'personnalisee'">
+        <span>Date début</span>
+        <input type="date" [(ngModel)]="dateDebut">
+      </label>
+      <label *ngIf="periode === 'personnalisee'">
+        <span>Date fin</span>
+        <input type="date" [(ngModel)]="dateFin">
+      </label>
+
+      <label>
+        <span>Spécialité</span>
+        <select [(ngModel)]="specialite" (ngModelChange)="changerSpecialite()">
+          <option value="">Toutes les spécialités</option>
+          <option *ngFor="let item of filtres.specialites" [value]="item">{{ item }}</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Médecin</span>
+        <select [(ngModel)]="medecinId">
+          <option value="">Tous les médecins</option>
+          <option *ngFor="let medecin of medecinsFiltres" [value]="medecin.id">
+            {{ medecin.nomComplet }}
+          </option>
+        </select>
+      </label>
+    </div>
+
+    <div class="filter-actions">
+      <button class="button button-primary" type="button" (click)="appliquerFiltres()" [disabled]="chargement">
+        <mat-icon>filter_alt</mat-icon>
+        Appliquer
+      </button>
+      <button class="button button-secondary" type="button" (click)="reinitialiserFiltres()" [disabled]="chargement">
+        Réinitialiser
+      </button>
+    </div>
+  </section>
+
+  <p class="error-message" *ngIf="erreur" role="alert">{{ erreur }}</p>
+  <p class="loading-message" *ngIf="chargement">Chargement des statistiques...</p>
+
+  <ng-container *ngIf="statistiques as stats">
+    <section class="kpi-grid" aria-label="Indicateurs clés">
+      <article class="kpi-card">
+        <div class="kpi-icon blue"><mat-icon>event</mat-icon></div>
+        <div class="kpi-label">Rendez-vous</div>
+        <strong>{{ stats.totalRendezVous }}</strong>
+        <small [class.positive]="stats.evolutionPourcentage >= 0" [class.negative]="stats.evolutionPourcentage < 0">
+          {{ stats.evolutionPourcentage > 0 ? '+' : '' }}{{ stats.evolutionPourcentage | number:'1.0-1' }}%
+          vs période précédente
+        </small>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-icon green"><mat-icon>medical_services</mat-icon></div>
+        <div class="kpi-label">Médecins actifs</div>
+        <strong>{{ stats.medecinsActifs }}</strong>
+        <small>{{ stats.medecinsEnAttente }} demande(s) en attente</small>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-icon violet"><mat-icon>groups</mat-icon></div>
+        <div class="kpi-label">Patients inscrits</div>
+        <strong>{{ stats.patientsInscrits }}</strong>
+        <small>Total des comptes patients</small>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-icon orange"><mat-icon>query_stats</mat-icon></div>
+        <div class="kpi-label">Taux d'annulation</div>
+        <strong>{{ stats.tauxAnnulation | number:'1.0-1' }}%</strong>
+        <small>{{ stats.tauxRendezVousTermines | number:'1.0-1' }}% de rendez-vous terminés</small>
+      </article>
+    </section>
+
+    <section class="chart-grid" aria-label="Graphiques des rendez-vous">
+      <article class="chart-card chart-card-wide">
+        <div class="chart-heading">
+          <div>
+            <h2>Évolution des rendez-vous</h2>
+            <p>Par jour ou par semaine selon la période sélectionnée.</p>
+          </div>
+          <mat-icon aria-hidden="true">show_chart</mat-icon>
+        </div>
+        <div class="chart-area"><canvas baseChart [type]="'line'" [data]="lineChartData" [options]="lineChartOptions"></canvas></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div>
+            <h2>Rendez-vous par statut</h2>
+            <p>Répartition sur la période.</p>
+          </div>
+          <mat-icon aria-hidden="true">donut_large</mat-icon>
+        </div>
+        <div class="chart-area chart-area-doughnut" *ngIf="stats.totalRendezVous > 0; else noAppointments">
+          <canvas baseChart [type]="'doughnut'" [data]="doughnutChartData" [options]="doughnutChartOptions"></canvas>
+        </div>
+        <ng-template #noAppointments><p class="empty-chart">Aucun rendez-vous pour cette période.</p></ng-template>
+      </article>
+
+      <article class="chart-card chart-card-wide">
+        <div class="chart-heading">
+          <div>
+            <h2>Top médecins</h2>
+            <p>Nombre de rendez-vous par médecin.</p>
+          </div>
+          <mat-icon aria-hidden="true">leaderboard</mat-icon>
+        </div>
+        <div class="chart-area chart-area-bars" *ngIf="stats.totalRendezVous > 0; else noDoctors">
+          <canvas baseChart [type]="'bar'" [data]="barChartData" [options]="barChartOptions"></canvas>
+        </div>
+        <ng-template #noDoctors><p class="empty-chart">Aucune activité à afficher.</p></ng-template>
+      </article>
+    </section>
+  </ng-container>
+</section>

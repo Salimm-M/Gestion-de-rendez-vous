@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="primary">#3678E5</color>
+    <color name="primary_dark">#285FB8</color>
+    <color name="primary_soft">#EAF2FF</color>
+    <color name="page_background">#F4F7FB</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="border">#E5EBF3</color>
+    <color name="text_primary">#1E2A44</color>
+    <color name="text_secondary">#718096</color>
+    <color name="status_pending_background">#FFF4D6</color>
+    <color name="status_pending_text">#82570E</color>
+    <color name="status_confirmed_background">#E0EDFF</color>
+    <color name="status_confirmed_text">#285FB8</color>
+    <color name="status_done_background">#DAF4E7</color>
+    <color name="status_done_text">#18794E</color>
+    <color name="status_cancelled_background">#FFE5E5</color>
+    <color name="status_cancelled_text">#B42318</color>
+    <color name="text_on_primary_muted">#E0FFFFFF</color>
+</resources>

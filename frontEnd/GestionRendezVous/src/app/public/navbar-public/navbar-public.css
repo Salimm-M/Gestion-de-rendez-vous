@@ -108,6 +108,7 @@
 }
 
 .burger { display: none; color: var(--text); }
+.doctor-login { white-space: nowrap; }
 
 /* ---------- Tablette / mobile ---------- */
 @media (max-width: 960px) {

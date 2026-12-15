@@ -68,6 +68,65 @@
   white-space: nowrap;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.add-doctor-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.add-doctor-button:hover {
+  background: #1e40af;
+}
+
+.add-patient-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid #b7c8e8;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e3a8a;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+
+.add-patient-button:hover {
+  background: #f1f6ff;
+}
+
+.add-doctor-button:focus-visible {
+  outline: 3px solid rgba(29, 78, 216, 0.35);
+  outline-offset: 3px;
+}
+
+.add-patient-button:focus-visible {
+  outline: 3px solid rgba(29, 78, 216, 0.35);
+  outline-offset: 3px;
+}
+
 .content-card {
   box-sizing: border-box;
   padding: 24px;
@@ -124,7 +183,7 @@ mat-paginator {
 
 table {
   width: 100%;
-  min-width: 520px;
+  min-width: 760px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -157,6 +216,66 @@ td {
   border-top: 1px solid #edf1f8;
   color: #465a7b;
   font-size: 0.88rem;
+}
+
+.action-alert {
+  margin-bottom: 16px;
+}
+
+.account-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.account-status--active {
+  background: #e8f7ef;
+  color: #167347;
+}
+
+.account-status--inactive {
+  background: #fff1f1;
+  color: #a52e2e;
+}
+
+.account-action {
+  padding: 7px 10px;
+  border: 1px solid #f0caca;
+  border-radius: 7px;
+  background: #fff;
+  color: #a52e2e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.account-action:hover:not(:disabled) {
+  background: #fff1f1;
+}
+
+.account-action--activate {
+  border-color: #b7e4c7;
+  color: #167347;
+}
+
+.account-action--activate:hover:not(:disabled) {
+  background: #e8f7ef;
+}
+
+.account-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.not-manageable {
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 tbody tr {
@@ -288,6 +407,10 @@ tbody tr:hover {
     align-items: flex-start;
     flex-direction: column;
     gap: 14px;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
   }
 
   .content-card {

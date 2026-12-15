@@ -44,7 +44,7 @@ export class NavbarPublicComponent {
   // Lien vers l'espace de l'utilisateur selon son rôle (adapte les noms de rôles)
   espaceLien = computed<string | null>(() => {
     if (!this.connecte) return null;
-    if (this.kc.hasRole('MEDECIN')) return '/medecin/accueil';
+    if (this.kc.hasRole('MEDECIN')) return '/medecin/dashboard';
     if (this.kc.hasRole('ADMIN')) return '/admin/medecins';
     return null;
   });
@@ -55,6 +55,11 @@ export class NavbarPublicComponent {
     { label: 'Spécialités',        id: 'specialites' },
     { label: 'Contact',            id: 'contact' }
   ];
+
+  ouvrirEspaceMedecin(): void {
+    this.fermerMenu();
+    void this.kc.login(window.location.origin + '/medecin/dashboard');
+  }
 
   basculerMenu(): void {
     this.menuOuvert.update(v => !v);

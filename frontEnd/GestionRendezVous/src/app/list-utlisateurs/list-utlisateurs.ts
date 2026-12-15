@@ -1,16 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDialog } from '@angular/material/dialog';
+import { AdminAjouterMedecinComponent } from '../admin-ajouter-medecin/admin-ajouter-medecin';
+import { AdminAjouterPatientComponent } from '../admin-ajouter-patient/admin-ajouter-patient';
 
 interface Utilisateur {
-  id: number;
+  id: string;
   nom?: string;
   prenom?: string;
   email?: string;
+  typeUtilisateur: 'MEDECIN' | 'PATIENT' | 'ADMIN' | 'UTILISATEUR';
+  actif: boolean;
 }
 
 @Component({
@@ -31,34 +36,27 @@ export class ListUtlisateurs implements OnInit {
   loading = true;
   erreur = '';
   recherche = '';
-  champRecherche: 'tous' | 'nom' | 'prenom' | 'email' = 'tous';
+  typeSelectionne = 'TOUS';
   pageIndex = 0;
   pageSize = 5;
+  traitementId: string | null = null;
+  actionErreur = '';
 
   get utilisateursFiltres(): Utilisateur[] {
     const terme = this.recherche.trim().toLowerCase();
 
     return this.users.filter(user => {
-      if (!terme) {
-        return true;
-      }
+      const correspondRecherche = [
+        user.nom,
+        user.prenom,
+        user.email,
+        user.typeUtilisateur
+      ].some(champ => champ?.toLowerCase().includes(terme));
+      const correspondType =
+        this.typeSelectionne === 'TOUS' ||
+        user.typeUtilisateur === this.typeSelectionne;
 
-      let champs: (string | undefined)[];
-      switch (this.champRecherche) {
-        case 'nom':
-          champs = [user.nom];
-          break;
-        case 'prenom':
-          champs = [user.prenom];
-          break;
-        case 'email':
-          champs = [user.email];
-          break;
-        default:
-          champs = [user.nom, user.prenom, user.email];
-      }
-
-      return champs.some(champ => champ?.toLowerCase().includes(terme));
+      return correspondRecherche && correspondType;
     });
   }
 
@@ -67,13 +65,86 @@ export class ListUtlisateurs implements OnInit {
     return this.utilisateursFiltres.slice(debut, debut + this.pageSize);
   }
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cd: ChangeDetectorRef,
+    private dialog: MatDialog
+  ) {}
 
   ngOnInit(): void {
-    this.http.get<Utilisateur[]>('http://localhost:8091/test/users').subscribe({
+    this.chargerUtilisateurs();
+  }
+
+  ajouterMedecin(): void {
+    const dialogRef = this.dialog.open(AdminAjouterMedecinComponent, {
+      width: '820px',
+      maxWidth: '96vw',
+      maxHeight: '92vh',
+      panelClass: 'doctor-dialog-panel',
+      ariaLabel: 'Ajouter un médecin'
+    });
+
+    dialogRef.afterClosed().subscribe(inscriptionTerminee => {
+      if (inscriptionTerminee) {
+        this.chargerUtilisateurs();
+      }
+    });
+  }
+
+  ajouterPatient(): void {
+    const dialogRef = this.dialog.open(AdminAjouterPatientComponent, {
+      width: '560px',
+      maxWidth: '96vw',
+      maxHeight: '92vh',
+      panelClass: 'doctor-dialog-panel',
+      ariaLabel: 'Ajouter un patient'
+    });
+
+    dialogRef.afterClosed().subscribe(compteCree => {
+      if (compteCree) {
+        this.chargerUtilisateurs();
+      }
+    });
+  }
+
+  modifierEtatCompte(user: Utilisateur): void {
+    const nouveauStatut = !user.actif;
+    const action = nouveauStatut ? 'réactiver' : 'désactiver';
+
+    if (!confirm(`Voulez-vous vraiment ${action} le compte de ${user.prenom ?? ''} ${user.nom ?? ''} ?`)) {
+      return;
+    }
+
+    this.traitementId = user.id;
+    this.actionErreur = '';
+    const url = `http://192.168.1.151:8091/api/utilisateurs/${user.id}/${nouveauStatut ? 'reactiver' : 'desactiver'}`;
+
+    this.http.put(url, {}, { responseType: 'text' }).subscribe({
+      next: () => {
+        user.actif = nouveauStatut;
+        this.traitementId = null;
+        this.cd.detectChanges();
+      },
+      error: err => {
+        const message = typeof err.error === 'string'
+          ? err.error
+          : err.error?.message;
+        this.actionErreur = message ||
+          `Impossible de ${action} ce compte (HTTP ${err.status}).`;
+        this.traitementId = null;
+        console.error('Erreur lors de la modification du compte :', err);
+      }
+    });
+  }
+
+  private chargerUtilisateurs(): void {
+    this.loading = true;
+    this.http.get<Utilisateur[]>('http://192.168.1.151:8091/api/utilisateurs').subscribe({
       next: (data) => {
         this.users = data;
         this.loading = false;
+        console.log('Utilisateurs récupérés avec succès :', data);
+        this.cd.detectChanges();
       },
       error: (err) => {
         this.erreur = 'Impossible de charger la liste des utilisateurs.';

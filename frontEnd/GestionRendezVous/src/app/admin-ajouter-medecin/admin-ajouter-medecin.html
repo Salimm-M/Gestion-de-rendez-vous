@@ -1,0 +1,231 @@
+<div class="page">
+  <mat-card class="card">
+    <mat-card-header class="header">
+      <div class="title">
+        <span class="eyebrow">Espace administration</span>
+        <mat-card-title>Ajouter un médecin</mat-card-title>
+        <mat-card-subtitle>
+          La demande sera envoyée pour validation par un administrateur.
+        </mat-card-subtitle>
+      </div>
+      <button class="close-button" mat-icon-button type="button"
+              aria-label="Fermer la fenêtre" (click)="fermer()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-card-header>
+
+    <mat-card-content>
+      <mat-stepper
+        #stepper
+        [linear]="true"
+        class="stepper"
+        labelPosition="bottom"
+        (selectionChange)="onStepChange($event.selectedIndex)">
+        <mat-step [stepControl]="personalForm" label="Informations personnelles">
+          <form [formGroup]="personalForm" class="grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Nom</mat-label>
+              <input matInput formControlName="nom">
+              @if (personalForm.controls.nom.hasError('required')) {
+                <mat-error>Nom obligatoire</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Prénom</mat-label>
+              <input matInput formControlName="prenom">
+              @if (personalForm.controls.prenom.hasError('required')) {
+                <mat-error>Prénom obligatoire</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email">
+              @if (personalForm.controls.email.hasError('required')) {
+                <mat-error>Email obligatoire</mat-error>
+              } @else if (personalForm.controls.email.hasError('email')) {
+                <mat-error>Email invalide</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Téléphone</mat-label>
+              <input matInput type="tel" formControlName="telephone" placeholder="20 123 456">
+              @if (personalForm.controls.telephone.hasError('required')) {
+                <mat-error>Téléphone obligatoire</mat-error>
+              } @else if (personalForm.controls.telephone.hasError('pattern')) {
+                <mat-error>Numéro invalide</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Mot de passe</mat-label>
+              <input matInput type="password" formControlName="motDePasse">
+              @if (personalForm.controls.motDePasse.hasError('required')) {
+                <mat-error>Mot de passe obligatoire</mat-error>
+              } @else if (personalForm.controls.motDePasse.hasError('minlength')) {
+                <mat-error>Minimum 8 caractères</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Confirmation du mot de passe</mat-label>
+              <input matInput type="password" formControlName="confirmation">
+              @if (personalForm.controls.confirmation.hasError('required')) {
+                <mat-error>Confirmation obligatoire</mat-error>
+              } @else if (personalForm.hasError('mismatch') && personalForm.controls.confirmation.touched) {
+                <mat-error>Les mots de passe ne correspondent pas</mat-error>
+              }
+            </mat-form-field>
+          </form>
+
+          <div class="actions end">
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              (click)="continuerEtape(personalForm, stepper)">
+              Suivant
+            </button>
+          </div>
+        </mat-step>
+
+        <mat-step [stepControl]="proForm" label="Informations professionnelles">
+          <form [formGroup]="proForm" class="grid">
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Numéro d'ordre</mat-label>
+              <input matInput formControlName="numeroOrdre">
+              @if (proForm.controls.numeroOrdre.hasError('required')) {
+                <mat-error>Numéro d'ordre obligatoire</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Spécialité</mat-label>
+              <mat-select formControlName="specialite">
+                @for (specialite of specialites; track specialite) {
+                  <mat-option [value]="specialite">{{ specialite }}</mat-option>
+                }
+              </mat-select>
+              @if (proForm.controls.specialite.hasError('required')) {
+                <mat-error>Spécialité obligatoire</mat-error>
+              }
+            </mat-form-field>
+          </form>
+
+          <div class="actions">
+            <button mat-stroked-button matStepperPrevious type="button">Précédent</button>
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              (click)="continuerEtape(proForm, stepper)">
+              Suivant
+            </button>
+          </div>
+        </mat-step>
+
+        <mat-step [stepControl]="addressForm" label="Adresse">
+          <form [formGroup]="addressForm" class="grid">
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Adresse complète</mat-label>
+              <input matInput formControlName="adresseComplete">
+              @if (addressForm.controls.adresseComplete.hasError('required')) {
+                <mat-error>Adresse obligatoire</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Gouvernorat</mat-label>
+              <mat-select formControlName="gouvernorat">
+                @for (gouvernorat of gouvernorats; track gouvernorat) {
+                  <mat-option [value]="gouvernorat">{{ gouvernorat }}</mat-option>
+                }
+              </mat-select>
+              @if (addressForm.controls.gouvernorat.hasError('required')) {
+                <mat-error>Gouvernorat obligatoire</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Délégation</mat-label>
+              <mat-select formControlName="delegation">
+                @for (delegation of delegations(); track delegation) {
+                  <mat-option [value]="delegation">{{ delegation }}</mat-option>
+                }
+              </mat-select>
+              @if (addressForm.controls.delegation.hasError('required')) {
+                <mat-error>Délégation obligatoire</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Latitude (optionnel)</mat-label>
+              <input matInput type="number" step="any" formControlName="latitude">
+              @if (addressForm.controls.latitude.hasError('min') || addressForm.controls.latitude.hasError('max')) {
+                <mat-error>Latitude invalide</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Longitude (optionnel)</mat-label>
+              <input matInput type="number" step="any" formControlName="longitude">
+              @if (addressForm.controls.longitude.hasError('min') || addressForm.controls.longitude.hasError('max')) {
+                <mat-error>Longitude invalide</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="full">
+              <div #mapContainer class="map"></div>
+            </div>
+            <div class="full">
+              <button mat-stroked-button type="button" (click)="utiliserMaPosition()">
+                <mat-icon>my_location</mat-icon>
+                Utiliser ma position
+              </button>
+            </div>
+          </form>
+
+          @if (addressForm.hasError('coordinatesIncomplete')) {
+            <div class="error-message" role="alert">
+              <mat-icon>error</mat-icon>
+              La latitude et la longitude doivent être renseignées ensemble.
+            </div>
+          }
+
+          @if (errorMessage()) {
+            <div class="error-message" role="alert">
+              <mat-icon>error</mat-icon>
+              {{ errorMessage() }}
+            </div>
+          }
+
+          <div class="actions">
+            <button
+              mat-stroked-button
+              matStepperPrevious
+              type="button"
+              [disabled]="loading()">
+              Précédent
+            </button>
+            <button
+              class="submit-button"
+              mat-flat-button
+              color="primary"
+              type="button"
+              (click)="ajouter()"
+              [disabled]="loading()">
+              @if (loading()) {
+                <mat-spinner diameter="18"></mat-spinner>
+                Envoi...
+              } @else {
+                Envoyer la demande
+              }
+            </button>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </mat-card-content>
+  </mat-card>
+</div>

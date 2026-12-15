@@ -2,7 +2,7 @@ spring.application.name=Gestion Redez-Vous
 server.port=8091
 
 # PostgreSQL
-spring.datasource.url=jdbc:postgresql://localhost:5432/gestion_rendezvous
+spring.datasource.url=${DB_URL}
 spring.datasource.username=${DB_USERNAME}
 spring.datasource.password=${DB_PASSWORD}
 spring.datasource.driver-class-name=org.postgresql.Driver
@@ -15,11 +15,30 @@ spring.jpa.properties.hibernate.format_sql=true
 # Keycloak - Resource Server (validation des JWT)
 spring.security.oauth2.resourceserver.jwt.issuer-uri=http://192.168.1.151:8011/realms/medical-system
 
-keycloak.server-url=http://localhost:8011
+keycloak.server-url=http://192.168.1.151:8011
 keycloak.realm=medical-system
 keycloak.client-id=medical-backend
 keycloak.client-secret=${KEYCLOAK_CLIENT_SECRET}
 
-
 keycloak.frontend-client-id=gsr
 keycloak.frontend-redirect-uri=http://192.168.1.151:4200/
+keycloak.patient-mobile-client-id=medicare-mobile-client
+# The Keycloak client must allow com.example.medicaremobile://email-verified/*
+keycloak.patient-verification-redirect-uri=com.example.medicaremobile://email-verified/
+
+# --- CONFIGURATION GROQ (Gratuit / Compatible OpenAI) ---
+# Remplacez par votre cl� API Groq (qui commence g�n�ralement par gsk_...)
+GROQ_API_KEY=${GROQ_API_KEY}
+
+langchain4j.open-ai.chat-model.base-url=https://api.groq.com/openai/v1
+langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
+langchain4j.open-ai.chat-model.model-name=openai/gpt-oss-120b
+langchain4j.open-ai.chat-model.temperature=0
+
+langchain4j.open-ai.streaming-chat-model.base-url=https://api.groq.com/openai/v1
+langchain4j.open-ai.streaming-chat-model.api-key=${OPENAI_API_KEY}
+langchain4j.open-ai.streaming-chat-model.model-name=qwen/qwen3.8-27b
+langchain4j.open-ai.streaming-chat-model.temperature=0
+# Journalisation des requ�tes/r�ponses dans la console
+langchain4j.open-ai.chat-model.log-requests=true
+langchain4j.open-ai.chat-model.log-responses=true

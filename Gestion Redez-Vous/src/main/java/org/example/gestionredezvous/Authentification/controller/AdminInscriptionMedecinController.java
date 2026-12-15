@@ -5,16 +5,15 @@ package org.example.gestionredezvous.Authentification.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.example.gestionredezvous.Authentification.dto.DemandeMedecinDTO;
+import org.example.gestionredezvous.Authentification.entite.Adresse;
 import org.example.gestionredezvous.Authentification.entite.DemandeInscriptionMedecin;
 import org.example.gestionredezvous.Authentification.entite.Medecin;
 import org.example.gestionredezvous.Authentification.enumeration.StatutInscription;
 import org.example.gestionredezvous.Authentification.repositorys.DemandeInscriptionMedecinRepository;
-import org.example.gestionredezvous.Authentification.repositorys.MedecinRepository;
-import org.example.gestionredezvous.Authentification.service.KeycloakAdminService;
+import org.example.gestionredezvous.Authentification.service.AdminDemandeMedecinService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,13 +22,12 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/admin/demandes-medecins")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://192.168.1.151:4200")
+@CrossOrigin(origins = {"http://localhost:4200", "http://192.168.1.151:4200"})
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminInscriptionMedecinController {
 
     private final DemandeInscriptionMedecinRepository demandeRepository;
-    private final MedecinRepository medecinRepository;
-    private final KeycloakAdminService keycloakAdminService;
+    private final AdminDemandeMedecinService demandeMedecinService;
 
     // 1. Afficher toutes les demandes
     @GetMapping
@@ -52,6 +50,7 @@ if(demandeRepository.count()==0){
                 .map(d -> {
 
                     Medecin m = d.getMedcien();
+                    Adresse adresse = m.getAdresse();
 
                     DemandeMedecinDTO.MedecinDTO medecinDTO =
                             new DemandeMedecinDTO.MedecinDTO(
@@ -59,8 +58,8 @@ if(demandeRepository.count()==0){
                                     m.getPrenom(),
                                     m.getEmail(),
                                     m.getTelephone(),
-                                    m.getAdresse().getGouvernorat(),
-                                    m.getAdresse().getDelegation()
+                                    adresse == null ? null : adresse.getGouvernorat(),
+                                    adresse == null ? null : adresse.getDelegation()
                             );
 
                     return new DemandeMedecinDTO(
@@ -79,65 +78,14 @@ if(demandeRepository.count()==0){
 
     // 3. Accepter une demande
     @PutMapping("/{id}/activer")
-    @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> activer(@PathVariable UUID id) {
-
-        DemandeInscriptionMedecin demande =
-                demandeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException("Demande introuvable"));
-
-        if (demande.getStatut() != StatutInscription.EN_ATTENTE) {
-            throw new IllegalStateException(
-                    "Cette demande a déjà été traitée");
-        }
-
-        Medecin medecin = demande.getMedcien();
-
-        // Activation Keycloak + rôle MEDECIN + email
-        keycloakAdminService.activer(medecin.getKeycloakId());
-
-        // Activation dans PostgreSQL
-        medecin.setActif(true);
-        medecinRepository.save(medecin);
-
-        // Changement du statut de la demande
-        demande.setStatut(StatutInscription.ACCEPTEE);
-        demandeRepository.save(demande);
-
-        return ResponseEntity.ok(
-                "Demande acceptée. Le médecin recevra un email de vérification.");
+        return ResponseEntity.ok(demandeMedecinService.accepter(id));
     }
 
     // 4. Refuser une demande
     @PutMapping("/{id}/refuser")
-    @Transactional
     public ResponseEntity<String> refuser(@PathVariable UUID id) {
-
-        DemandeInscriptionMedecin demande =
-                demandeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException("Demande introuvable"));
-
-        if (demande.getStatut() != StatutInscription.EN_ATTENTE) {
-            throw new IllegalStateException(
-                    "Cette demande a déjà été traitée");
-        }
-
-        Medecin medecin = demande.getMedcien();
-
-        // Supprimer le compte Keycloak
-        keycloakAdminService.supprimer(medecin.getKeycloakId());
-
-        // Désactiver le médecin dans PostgreSQL
-        medecin.setActif(false);
-        medecinRepository.save(medecin);
-
-        // Enregistrer le refus
-        demande.setStatut(StatutInscription.REFUSEE);
-        demandeRepository.save(demande);
-
-        return ResponseEntity.ok("Demande refusée.");
+        return ResponseEntity.ok(demandeMedecinService.refuser(id));
     }
 }

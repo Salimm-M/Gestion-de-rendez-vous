@@ -1,2 +1,49 @@
 /* You can add global styles to this file, and also import other style files */
 @import 'leaflet/dist/leaflet.css';
+
+.doctor-dialog-panel .mat-mdc-dialog-container {
+  padding: 0;
+}
+
+.doctor-dialog-panel .mat-mdc-dialog-surface {
+  overflow: hidden;
+  border: 1px solid #e1e8f3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(15, 33, 71, 0.25);
+}
+
+.doctor-dialog-panel .mat-horizontal-stepper-header-container {
+  margin: 0 -4px 8px;
+  padding: 8px 4px 14px;
+  border-bottom: 1px solid #edf1f8;
+}
+
+.doctor-dialog-panel .mat-horizontal-stepper-header {
+  border-radius: 12px;
+}
+
+.doctor-dialog-panel .mat-horizontal-stepper-header:hover,
+.doctor-dialog-panel .mat-horizontal-stepper-header:focus {
+  background: #f1f6ff;
+}
+
+.doctor-dialog-panel .mat-step-label {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.doctor-dialog-panel .mat-step-label-selected {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .doctor-dialog-panel {
+    max-width: calc(100vw - 20px) !important;
+  }
+
+  .doctor-dialog-panel .mat-mdc-dialog-surface {
+    border-radius: 16px;
+  }
+}

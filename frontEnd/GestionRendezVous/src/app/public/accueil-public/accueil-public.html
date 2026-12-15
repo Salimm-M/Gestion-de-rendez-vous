@@ -24,6 +24,10 @@
           <mat-icon>medical_services</mat-icon>
           Je suis médecin
         </a>
+        <a mat-stroked-button class="btn btn--outline" routerLink="/medecin/dashboard">
+          <mat-icon>space_dashboard</mat-icon>
+          Accéder à mon espace médecin
+        </a>
       </div>
     </div>
 
@@ -140,9 +144,15 @@
         depuis un espace simple et sécurisé. Votre compte est validé par un administrateur.
       </p>
     </div>
-    <a mat-flat-button class="btn btn--light" routerLink="/inscription-medecin">
-      <mat-icon>medical_services</mat-icon>
-      Demander mon inscription
-    </a>
+    <div class="cta__actions">
+      <a mat-flat-button class="btn btn--light" routerLink="/inscription-medecin">
+        <mat-icon>medical_services</mat-icon>
+        Demander mon inscription
+      </a>
+      <a mat-stroked-button class="btn btn--outline" routerLink="/medecin/dashboard">
+        <mat-icon>space_dashboard</mat-icon>
+        Ouvrir mon espace médecin
+      </a>
+    </div>
   </div>
 </section>

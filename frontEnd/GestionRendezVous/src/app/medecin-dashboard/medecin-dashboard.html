@@ -1,0 +1,45 @@
+<section class="doctor-page">
+  <header class="page-header">
+    <div><p class="eyebrow">Espace médecin</p><h1>Tableau de bord</h1></div>
+    <button type="button" class="refresh" (click)="charger()">Actualiser</button>
+  </header>
+
+  <p class="error" *ngIf="erreur" role="alert">{{ erreur }}</p>
+  <p class="loading" *ngIf="chargement">Chargement des statistiques...</p>
+
+  <ng-container *ngIf="stats as s">
+    <section class="kpi-grid">
+      <article><mat-icon>event</mat-icon><span>Total rendez-vous</span><strong>{{ s.totalRendezVous }}</strong></article>
+      <article><mat-icon>hourglass_top</mat-icon><span>En attente</span><strong>{{ s.rendezVousEnAttente }}</strong></article>
+      <article><mat-icon>event_available</mat-icon><span>Confirmés</span><strong>{{ s.rendezVousConfirmes }}</strong></article>
+      <article><mat-icon>task_alt</mat-icon><span>Terminés</span><strong>{{ s.rendezVousTermines }}</strong></article>
+      <article><mat-icon>event_busy</mat-icon><span>Annulés</span><strong>{{ s.rendezVousAnnules }}</strong></article>
+      <article><mat-icon>today</mat-icon><span>Aujourd'hui</span><strong>{{ s.rendezVousAujourdhui }}</strong></article>
+      <article><mat-icon>groups</mat-icon><span>Patients suivis</span><strong>{{ s.patientsSuivis }}</strong></article>
+    </section>
+
+    <section class="charts">
+      <article class="chart-card wide"><h2>Évolution des rendez-vous</h2><div class="chart"><canvas baseChart [type]="'line'" [data]="lineData" [options]="lineOptions"></canvas></div></article>
+      <article class="chart-card"><h2>Répartition par statut</h2><div class="chart"><canvas baseChart [type]="'doughnut'" [data]="doughnutData" [options]="doughnutOptions"></canvas></div></article>
+    </section>
+
+    <section class="tables">
+      <article>
+        <div class="table-title"><h2>Prochains rendez-vous</h2><a routerLink="/medecin/rendez-vous">Voir tous</a></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Patient</th><th>Date</th><th>Statut</th></tr></thead>
+            <tbody><tr *ngFor="let rdv of s.prochainsRendezVous"><td>{{ rdv.patientPrenom }} {{ rdv.patientNom }}</td><td>{{ formatDate(rdv.dateHeure) }}</td><td><span class="badge" [attr.data-status]="rdv.statut">{{ statutLabel(rdv.statut) }}</span></td></tr></tbody>
+          </table>
+        </div>
+      </article>
+      <article>
+        <div class="table-title"><h2>Derniers rendez-vous reçus</h2></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Patient</th><th>Date</th><th>Statut</th></tr></thead>
+            <tbody><tr *ngFor="let rdv of s.derniersRendezVous"><td>{{ rdv.patientPrenom }} {{ rdv.patientNom }}</td><td>{{ formatDate(rdv.dateHeure) }}</td><td><span class="badge" [attr.data-status]="rdv.statut">{{ statutLabel(rdv.statut) }}</span></td></tr></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </ng-container>
+</section>

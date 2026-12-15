@@ -1,0 +1,23 @@
+.medecin-shell { min-height: 100vh; display: grid; grid-template-columns: 230px minmax(0, 1fr); background: #f4f7fb; }
+.sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 24px 16px; background: #fff; border-right: 1px solid #e5ebf3; }
+.brand, .back-link, .navigation a { display: flex; align-items: center; gap: 10px; color: #4d5a70; text-decoration: none; }
+.brand { margin-bottom: 32px; color: #1e2a44; }.brand small { display: block; }.brand-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #3678e5; color: #fff; }
+.navigation { display: grid; gap: 8px; }.navigation a { padding: 12px; border-radius: 10px; }.navigation a.active { background: #eaf2ff; color: #3678e5; }
+.back-link { margin-top: auto; }.content { min-width: 0; }
+.content-header { height: 64px; display: flex; justify-content: flex-end; align-items: center; padding: 0 24px; }
+.notification-area { position: relative; }
+.notification-bell { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #e5ebf3; border-radius: 13px; background: #fff; color: #3678e5; cursor: pointer; }
+.notification-bell mat-icon { width: 22px; height: 22px; font-size: 22px; }
+.notification-count { position: absolute; top: -6px; right: -7px; min-width: 19px; height: 19px; padding: 0 4px; display: grid; place-items: center; border: 2px solid #f4f7fb; border-radius: 12px; background: #d92d20; color: #fff; font-size: 10px; font-weight: 700; }
+.notification-panel { position: absolute; z-index: 20; top: 52px; right: 0; width: min(390px, calc(100vw - 32px)); max-height: 480px; overflow-y: auto; border: 1px solid #e5ebf3; border-radius: 14px; background: #fff; box-shadow: 0 14px 36px #1e2a4420; }
+.notification-heading { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 15px 16px; border-bottom: 1px solid #e5ebf3; background: #fff; color: #1e2a44; }
+.close-notifications { border: 0; background: transparent; color: #718096; font-size: 23px; cursor: pointer; }
+.notification-item { position: relative; width: 100%; display: grid; gap: 6px; padding: 14px 16px 14px 24px; border: 0; border-bottom: 1px solid #edf1f6; background: #fff; text-align: left; cursor: pointer; }
+.notification-item:hover, .notification-item.unread { background: #f5f8ff; }
+.notification-message { color: #1e2a44; font-size: 13px; line-height: 1.45; }
+.notification-item small { color: #718096; font-size: 11px; }
+.unread-dot { position: absolute; top: 19px; left: 10px; width: 7px; height: 7px; border-radius: 50%; background: #3678e5; }
+.notification-empty, .notification-error { margin: 0; padding: 22px 16px; color: #718096; font-size: 13px; }
+.notification-error { color: #b42318; }
+@media (max-width: 760px) { .medecin-shell { grid-template-columns: 1fr; }.sidebar { position: static; height: auto; }.navigation { grid-template-columns: 1fr 1fr; }.back-link { display: none; }.content { padding-bottom: 16px; } }
+@media (max-width: 760px) { .content-header { height: 54px; padding: 0 16px; }.notification-panel { right: -4px; } }

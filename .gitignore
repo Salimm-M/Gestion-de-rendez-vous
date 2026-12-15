@@ -1,16 +1,27 @@
-# Dependencies and generated output
-node_modules/
+# Dependencies and build output
 **/node_modules/
-**/.angular/cache/
 **/target/
-**/dist/
 **/build/
+**/dist/
+**/.angular/
+**/.gradle/
+**/.kotlin/
+**/.dart_tool/
+**/Pods/
 
-# IDE and local configuration
-.idea/
-.vscode/
-.env
-.env.*
-!.env.example
+# Local settings and IDE files
+**/local.properties
+**/.idea/
+**/.vscode/
 
-/Gestion Redez-Vous/src/main/resources/application.properties
+# Logs and crash reports
+**/*.log
+**/hs_err_pid*
+**/replay_pid*
+
+# Local credentials
+**/.env*
+!**/.env.example
+**/*.jks
+**/*.keystore
+**/*.p12

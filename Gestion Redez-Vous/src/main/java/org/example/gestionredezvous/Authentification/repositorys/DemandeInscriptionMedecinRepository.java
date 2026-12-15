@@ -11,4 +11,6 @@ public interface DemandeInscriptionMedecinRepository extends JpaRepository<Deman
     List<DemandeInscriptionMedecin> findAllByOrderByDateSoumissionDesc();
 
     List<DemandeInscriptionMedecin> findByStatutOrderByDateSoumissionDesc(StatutInscription statut);
+
+    boolean existsByMedcien_EmailIgnoreCaseAndStatut(String email, StatutInscription statut);
 }

@@ -9,7 +9,7 @@ import { DemandeMedecin } from '../models/demande-medecin';
 })
 export class AdminMedecinService {
 
-  private api = 'http://localhost:8091/api/admin/demandes-medecins';
+  private api = 'http://192.168.1.151:8091/api/admin/demandes-medecins';
 
   constructor(private http: HttpClient) {}
 
@@ -17,7 +17,7 @@ export class AdminMedecinService {
     return this.http.get<DemandeMedecin[]>(this.api + '/en-attente');
   }
 
-  activer(id: number): Observable<string> {
+  activer(id: string): Observable<string> {
     return this.http.put(
       `${this.api}/${id}/activer`,
       {},
@@ -25,7 +25,7 @@ export class AdminMedecinService {
     );
   }
 
-  refuser(id: number): Observable<string> {
+  refuser(id: string): Observable<string> {
     return this.http.put(
       `${this.api}/${id}/refuser`,
       {},

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_accueil"
+            android:icon="@android:drawable/ic_menu_view"
+            android:title="Accueil" />
+        <item
+            android:id="@+id/nav_medecins"
+            android:icon="@android:drawable/ic_menu_my_calendar"
+            android:title="Liste des médecins" />
+        <item
+            android:id="@+id/nav_rendezvous"
+            android:icon="@android:drawable/ic_menu_recent_history"
+            android:title="Rendez-vous" />
+        <item
+            android:id="@+id/nav_ordonnances"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="Mes ordonnances" />
+        <item
+            android:id="@+id/nav_notifications"
+            android:icon="@drawable/ic_notifications"
+            android:title="Notifications" />
+        <item
+            android:id="@+id/nav_assistant_medical"
+            android:icon="@android:drawable/ic_menu_help"
+            android:title="Assistant médical" />
+        <item
+            android:id="@+id/nav_profil"
+            android:icon="@android:drawable/ic_menu_info_details"
+            android:title="Mon profil" />
+    </group>
+</menu>

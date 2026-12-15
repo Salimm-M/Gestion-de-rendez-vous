@@ -1,6 +1,6 @@
 <div class="admin-shell">
   <aside class="sidebar">
-    <a class="brand" routerLink="/admin/medecins">
+    <a class="brand" routerLink="/admin/dashboard">
       <span class="brand-icon" aria-hidden="true">
         <mat-icon>medical_services</mat-icon>
       </span>
@@ -12,6 +12,14 @@
 
     <div class="nav-title">Menu principal</div>
     <nav class="admin-navigation" aria-label="Navigation administration">
+      <a
+        class="nav-link"
+        routerLink="/admin/dashboard"
+        routerLinkActive="nav-link--active"
+        ariaCurrentWhenActive="page">
+        <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+        <span>Dashboard</span>
+      </a>
       <a
         class="nav-link"
         routerLink="/admin/medecins"
@@ -27,6 +35,14 @@
         ariaCurrentWhenActive="page">
         <mat-icon aria-hidden="true">group</mat-icon>
         <span>Utilisateurs</span>
+      </a>
+      <a
+        class="nav-link"
+        routerLink="/admin/assistant"
+        routerLinkActive="nav-link--active"
+        ariaCurrentWhenActive="page">
+        <mat-icon aria-hidden="true">smart_toy</mat-icon>
+        <span>Assistant IA</span>
       </a>
     </nav>
 

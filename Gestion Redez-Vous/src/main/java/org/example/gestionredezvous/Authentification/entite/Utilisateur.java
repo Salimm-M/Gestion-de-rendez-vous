@@ -22,7 +22,6 @@ public abstract class Utilisateur {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    private String identifiantKeycloak;
     private String email;
     private String nom;
     private String prenom;
@@ -30,4 +29,5 @@ public abstract class Utilisateur {
     private LocalDate dateNaissance;
     @Column(unique = true)
     private String keycloakId;
+    private Boolean actif = true;
 }

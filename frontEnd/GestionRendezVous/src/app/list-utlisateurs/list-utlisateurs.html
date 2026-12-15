@@ -5,7 +5,15 @@
       <h1>Gestion des utilisateurs</h1>
       <p>Consultez les comptes enregistrés sur la plateforme.</p>
     </div>
-    <span class="count">{{ utilisateursFiltres.length }} utilisateur(s)</span>
+    <div class="header-actions">
+      <button type="button" class="add-doctor-button" (click)="ajouterMedecin()">
+        + Ajouter un médecin
+      </button>
+      <button type="button" class="add-patient-button" (click)="ajouterPatient()">
+        + Ajouter un patient
+      </button>
+      <span class="count">{{ utilisateursFiltres.length }} utilisateur(s)</span>
+    </div>
   </header>
 
   <section class="content-card" aria-labelledby="users-title">
@@ -19,24 +27,25 @@
     @if (!loading && !erreur && users.length > 0) {
       <div class="filters">
         <mat-form-field appearance="outline" class="filter-field search-field">
-          <mat-label>Rechercher un utilisateur</mat-label>
+          <mat-label>Recherche générale</mat-label>
           <input
             matInput
             type="search"
             [(ngModel)]="recherche"
             (ngModelChange)="reinitialiserPage()"
-            placeholder="Saisir un nom, prénom ou e-mail">
+            placeholder="Nom, prénom, e-mail ou type de compte">
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="filter-field scope-field">
-          <mat-label>Rechercher dans</mat-label>
+          <mat-label>Type de compte</mat-label>
           <mat-select
-            [(ngModel)]="champRecherche"
+            [(ngModel)]="typeSelectionne"
             (ngModelChange)="reinitialiserPage()">
-            <mat-option value="tous">Tous les champs</mat-option>
-            <mat-option value="nom">Nom</mat-option>
-            <mat-option value="prenom">Prénom</mat-option>
-            <mat-option value="email">Adresse e-mail</mat-option>
+            <mat-option value="TOUS">Tous les types</mat-option>
+            <mat-option value="MEDECIN">Médecins</mat-option>
+            <mat-option value="PATIENT">Patients</mat-option>
+            <mat-option value="ADMIN">Administrateurs</mat-option>
+            <mat-option value="UTILISATEUR">Autres</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
@@ -65,6 +74,13 @@
         <p>Modifiez votre recherche ou choisissez un autre champ.</p>
       </div>
     } @else {
+      @if (actionErreur) {
+        <div class="alert error action-alert" role="alert">
+          <span class="alert-icon" aria-hidden="true">!</span>
+          {{ actionErreur }}
+        </div>
+      }
+
       <div
         class="table-responsive"
         role="region"
@@ -76,6 +92,9 @@
             <tr>
               <th scope="col">Utilisateur</th>
               <th scope="col">Adresse e-mail</th>
+              <th scope="col">Type de compte</th>
+              <th scope="col">État du compte</th>
+              <th scope="col">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -93,6 +112,35 @@
                   </div>
                 </td>
                 <td>{{ user.email || 'Non renseignée' }}</td>
+                <td>
+                  @switch (user.typeUtilisateur) {
+                    @case ('MEDECIN') { Médecin }
+                    @case ('PATIENT') { Patient }
+                    @case ('ADMIN') { Administrateur }
+                    @default { Autre }
+                  }
+                </td>
+                <td>
+                  <span class="account-status"
+                        [class.account-status--active]="user.actif"
+                        [class.account-status--inactive]="!user.actif">
+                    {{ user.actif ? 'Actif' : 'Désactivé' }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="account-action"
+                    [class.account-action--activate]="!user.actif"
+                    [disabled]="traitementId !== null"
+                    (click)="modifierEtatCompte(user)">
+                    @if (traitementId === user.id) {
+                      Traitement...
+                    } @else {
+                      {{ user.actif ? 'Désactiver' : 'Réactiver' }}
+                    }
+                  </button>
+                </td>
               </tr>
             }
           </tbody>

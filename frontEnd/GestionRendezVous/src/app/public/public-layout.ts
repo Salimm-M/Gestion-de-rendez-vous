@@ -39,7 +39,7 @@ import { Keyloack } from '../services/keyloack';
         <div class="footer__col">
           <h4>Médecins</h4>
           <a routerLink="/inscription-medecin">Rejoindre la plateforme</a>
-          <button type="button" class="footer__link" (click)="seConnecter()">Espace médecin</button>
+          <a routerLink="/medecin/dashboard">Ouvrir mon espace médecin</a>
         </div>
 
         <div class="footer__col">

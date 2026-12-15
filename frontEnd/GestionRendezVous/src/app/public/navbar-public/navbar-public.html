@@ -33,6 +33,9 @@
           <button mat-stroked-button type="button" (click)="seConnecter()">
             <mat-icon>login</mat-icon> Se connecter
           </button>
+          <button mat-stroked-button type="button" (click)="ouvrirEspaceMedecin()">
+            <mat-icon>medical_services</mat-icon> Espace médecin
+          </button>
           <a mat-flat-button routerLink="/inscription-patient" (click)="fermerMenu()">
             <mat-icon>person_add</mat-icon> Inscription patient
           </a>
@@ -72,6 +75,10 @@
       } @else {
 
         <!-- Visiteur -->
+        <button mat-stroked-button class="btn-login doctor-login" type="button" (click)="ouvrirEspaceMedecin()">
+          <mat-icon>medical_services</mat-icon>
+          Espace médecin
+        </button>
         <button mat-stroked-button class="btn-login" type="button" (click)="seConnecter()">
           <mat-icon>login</mat-icon>
           Se connecter

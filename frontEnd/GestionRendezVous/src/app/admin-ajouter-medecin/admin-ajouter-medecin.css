@@ -1,0 +1,150 @@
+:host {
+  display: block;
+}
+
+.page {
+  box-sizing: border-box;
+  max-height: 92vh;
+  padding: 0;
+  overflow-y: auto;
+  background: #fff;
+}
+
+.card {
+  width: 100%;
+  padding: 20px 22px 18px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid #edf1f8;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.eyebrow {
+  color: #1d4ed8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.close-button {
+  flex: 0 0 auto;
+  color: #64748b;
+}
+
+.close-button:hover {
+  background: #f1f5f9;
+  color: #0f2147;
+}
+
+.stepper {
+  --mat-stepper-container-color: transparent;
+  --mat-stepper-header-hover-state-layer-color: #eff6ff;
+  --mat-stepper-header-focus-state-layer-color: #eff6ff;
+  background: transparent;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  padding-top: 22px;
+}
+
+.grid mat-form-field {
+  min-width: 0;
+  width: 100%;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.map {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 260px;
+  overflow: hidden;
+  border: 1px solid #dbe5f7;
+  border-radius: 12px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #edf1f8;
+}
+
+.actions.end {
+  justify-content: flex-end;
+}
+
+.submit-button {
+  min-width: 180px;
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.88rem;
+}
+
+mat-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 16px 12px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+    padding-top: 14px;
+  }
+
+  .full {
+    grid-column: auto;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+
+  .submit-button {
+    min-width: 0;
+  }
+}

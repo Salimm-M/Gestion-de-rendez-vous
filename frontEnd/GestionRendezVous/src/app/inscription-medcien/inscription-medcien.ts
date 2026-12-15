@@ -40,7 +40,7 @@ interface Option {
 }
 
 // TODO: déplacer dans environment.ts
-const API_URL = 'http://localhost:8091/api/auth/inscription-medecin';
+const API_URL = 'http://192.168.1.151:8091/api/auth/inscription-medecin';
 
 // Icône du marker (évite le bug des icônes cassées avec Angular/Webpack)
 const MARKER_ICON = L.icon({

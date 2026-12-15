@@ -27,6 +27,9 @@ public class ConfigurationSecurite {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/utilisateurs/patients").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/auth/patients/email-verification/**").permitAll()
                         .requestMatchers(
                                 "/api/auth/inscription-medecin"
                         ).permitAll()
@@ -41,8 +44,8 @@ public class ConfigurationSecurite {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:4200","http://192.168.1.151:4200/","http://192.168.216.185:4200","http://192.168.1.151:4200"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedOrigins(List.of("http://localhost:4200", "http://192.168.1.151:4200"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 

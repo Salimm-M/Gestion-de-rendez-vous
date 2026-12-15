@@ -19,7 +19,6 @@ public class Medecin extends Utilisateur {
 
     private String numeroOrdre;
     private String specialite;
-    private Boolean actif=false;
 
     @OneToOne(cascade = CascadeType.ALL)
     private Adresse adresse;
