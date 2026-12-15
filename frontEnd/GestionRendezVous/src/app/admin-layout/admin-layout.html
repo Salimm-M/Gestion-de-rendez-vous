@@ -1,0 +1,42 @@
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/admin/medecins">
+      <span class="brand-icon" aria-hidden="true">
+        <mat-icon>medical_services</mat-icon>
+      </span>
+      <span class="brand-text">
+        <strong>Gestion RDV</strong>
+        <small>Administration</small>
+      </span>
+    </a>
+
+    <div class="nav-title">Menu principal</div>
+    <nav class="admin-navigation" aria-label="Navigation administration">
+      <a
+        class="nav-link"
+        routerLink="/admin/medecins"
+        routerLinkActive="nav-link--active"
+        ariaCurrentWhenActive="page">
+        <mat-icon aria-hidden="true">medical_services</mat-icon>
+        <span>Demandes médecins</span>
+      </a>
+      <a
+        class="nav-link"
+        routerLink="/admin/users"
+        routerLinkActive="nav-link--active"
+        ariaCurrentWhenActive="page">
+        <mat-icon aria-hidden="true">group</mat-icon>
+        <span>Utilisateurs</span>
+      </a>
+    </nav>
+
+    <a class="back-link" routerLink="/">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      <span>Retour au site</span>
+    </a>
+  </aside>
+
+  <main class="admin-main">
+    <router-outlet />
+  </main>
+</div>

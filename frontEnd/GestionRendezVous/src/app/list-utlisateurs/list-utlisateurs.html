@@ -1,0 +1,113 @@
+<main class="users-page">
+  <header class="page-header">
+    <div>
+      <span class="page-eyebrow">Espace administration</span>
+      <h1>Gestion des utilisateurs</h1>
+      <p>Consultez les comptes enregistrés sur la plateforme.</p>
+    </div>
+    <span class="count">{{ utilisateursFiltres.length }} utilisateur(s)</span>
+  </header>
+
+  <section class="content-card" aria-labelledby="users-title">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Annuaire</span>
+        <h2 id="users-title">Liste des utilisateurs</h2>
+      </div>
+    </div>
+
+    @if (!loading && !erreur && users.length > 0) {
+      <div class="filters">
+        <mat-form-field appearance="outline" class="filter-field search-field">
+          <mat-label>Rechercher un utilisateur</mat-label>
+          <input
+            matInput
+            type="search"
+            [(ngModel)]="recherche"
+            (ngModelChange)="reinitialiserPage()"
+            placeholder="Saisir un nom, prénom ou e-mail">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field scope-field">
+          <mat-label>Rechercher dans</mat-label>
+          <mat-select
+            [(ngModel)]="champRecherche"
+            (ngModelChange)="reinitialiserPage()">
+            <mat-option value="tous">Tous les champs</mat-option>
+            <mat-option value="nom">Nom</mat-option>
+            <mat-option value="prenom">Prénom</mat-option>
+            <mat-option value="email">Adresse e-mail</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    }
+
+    @if (loading) {
+      <div class="state-message" role="status" aria-live="polite">
+        <span class="loading-indicator" aria-hidden="true"></span>
+        Chargement des utilisateurs...
+      </div>
+    } @else if (erreur) {
+      <div class="alert error" role="alert">
+        <span class="alert-icon" aria-hidden="true">!</span>
+        {{ erreur }}
+      </div>
+    } @else if (users.length === 0) {
+      <div class="state-message empty">
+        <div class="empty-icon" aria-hidden="true">👥</div>
+        <h3>Aucun utilisateur</h3>
+        <p>Les comptes enregistrés apparaîtront ici.</p>
+      </div>
+    } @else if (utilisateursFiltres.length === 0) {
+      <div class="state-message empty">
+        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <h3>Aucun résultat</h3>
+        <p>Modifiez votre recherche ou choisissez un autre champ.</p>
+      </div>
+    } @else {
+      <div
+        class="table-responsive"
+        role="region"
+        aria-label="Liste des utilisateurs"
+        tabindex="0">
+        <table>
+          <caption>Liste des comptes utilisateurs enregistrés</caption>
+          <thead>
+            <tr>
+              <th scope="col">Utilisateur</th>
+              <th scope="col">Adresse e-mail</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of utilisateursPage; track user.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <span class="avatar" aria-hidden="true">
+                      {{ (user.prenom || user.nom || '?').charAt(0).toUpperCase() }}
+                    </span>
+                    <div class="user-details">
+                      <strong>{{ user.nom || 'Nom non renseigné' }}</strong>
+                      <span>{{ user.prenom || 'Prénom non renseigné' }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ user.email || 'Non renseignée' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="utilisateursFiltres.length"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[5, 10, 25]"
+        showFirstLastButtons
+        aria-label="Pagination des utilisateurs"
+        (page)="changerPage($event)">
+      </mat-paginator>
+    }
+  </section>
+</main>

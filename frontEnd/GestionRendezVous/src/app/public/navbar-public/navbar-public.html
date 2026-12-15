@@ -1,0 +1,101 @@
+<header class="nav">
+  <div class="nav__inner">
+
+    <!-- LOGO -->
+    <a class="brand" routerLink="/" (click)="allerA('accueil')">
+      <span class="brand__logo"><mat-icon>medical_services</mat-icon></span>
+      <span class="brand__text">
+        <strong>Gestion RDV</strong>
+        <small>Rendez-vous médicaux</small>
+      </span>
+    </a>
+
+    <!-- LIENS -->
+    <nav class="links" [class.links--open]="menuOuvert()">
+      @for (lien of liens; track lien.id) {
+        <button type="button" class="link" (click)="allerA(lien.id)">
+          {{ lien.label }}
+        </button>
+      }
+
+      <!-- Visible seulement sur mobile -->
+      <div class="links__mobile">
+        @if (connecte) {
+          @if (espaceLien()) {
+            <a mat-flat-button [routerLink]="espaceLien()" (click)="fermerMenu()">
+              <mat-icon>dashboard</mat-icon> Mon espace
+            </a>
+          }
+          <button mat-stroked-button type="button" (click)="deconnexion()">
+            <mat-icon>logout</mat-icon> Déconnexion
+          </button>
+        } @else {
+          <button mat-stroked-button type="button" (click)="seConnecter()">
+            <mat-icon>login</mat-icon> Se connecter
+          </button>
+          <a mat-flat-button routerLink="/inscription-patient" (click)="fermerMenu()">
+            <mat-icon>person_add</mat-icon> Inscription patient
+          </a>
+          <a mat-stroked-button routerLink="/inscription-medecin" (click)="fermerMenu()">
+            <mat-icon>medical_services</mat-icon> Inscription médecin
+          </a>
+        }
+      </div>
+    </nav>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+
+      @if (connecte) {
+
+        <!-- Utilisateur connecté -->
+        <button class="user" type="button" [matMenuTriggerFor]="userMenu" aria-label="Menu du compte">
+          <span class="user__avatar">{{ initiales() }}</span>
+          <span class="user__name">{{ nomComplet() }}</span>
+          <mat-icon class="user__chevron">expand_more</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          @if (espaceLien()) {
+            <a mat-menu-item [routerLink]="espaceLien()">
+              <mat-icon>dashboard</mat-icon>
+              <span>Mon espace</span>
+            </a>
+            <mat-divider></mat-divider>
+          }
+          <button mat-menu-item (click)="deconnexion()">
+            <mat-icon>logout</mat-icon>
+            <span>Déconnexion</span>
+          </button>
+        </mat-menu>
+
+      } @else {
+
+        <!-- Visiteur -->
+        <button mat-stroked-button class="btn-login" type="button" (click)="seConnecter()">
+          <mat-icon>login</mat-icon>
+          Se connecter
+        </button>
+
+        <button mat-flat-button class="btn-register" type="button" [matMenuTriggerFor]="inscriptionMenu">
+          S’inscrire
+          <mat-icon iconPositionEnd>expand_more</mat-icon>
+        </button>
+
+        <mat-menu #inscriptionMenu="matMenu" xPosition="before">
+       
+          <a mat-menu-item routerLink="/inscription-medecin">
+            <mat-icon>medical_services</mat-icon>
+            <span>Je suis médecin</span>
+          </a>
+        </mat-menu>
+
+      }
+
+      <button mat-icon-button class="burger" type="button" (click)="basculerMenu()" aria-label="Menu">
+        <mat-icon>{{ menuOuvert() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </div>
+
+  </div>
+</header>

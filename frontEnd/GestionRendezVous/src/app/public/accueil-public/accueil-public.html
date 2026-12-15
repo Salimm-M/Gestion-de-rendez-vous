@@ -1,0 +1,148 @@
+<!-- ================= HERO ================= -->
+<section class="hero" id="accueil">
+  <div class="hero__inner">
+
+    <div class="hero__text">
+      <span class="hero__tag">
+        <mat-icon>verified</mat-icon>
+        Plateforme de rendez-vous médicaux en Tunisie
+      </span>
+
+      <h1>Prenez rendez-vous avec votre médecin en quelques clics</h1>
+
+      <p>
+        Trouvez un médecin près de chez vous, choisissez un créneau
+        et confirmez votre rendez-vous en ligne, à toute heure.
+      </p>
+
+      <div class="hero__cta">
+        <a mat-flat-button class="btn btn--light" routerLink="/inscription-patient">
+          <mat-icon>person_add</mat-icon>
+          Créer mon compte patient
+        </a>
+        <a mat-stroked-button class="btn btn--outline" routerLink="/inscription-medecin">
+          <mat-icon>medical_services</mat-icon>
+          Je suis médecin
+        </a>
+      </div>
+    </div>
+
+    <!-- Illustration (exemple de réservation) -->
+    <div class="hero__visual" aria-hidden="true">
+      <div class="mock">
+        <div class="mock__head">
+          <span class="mock__avatar">AB</span>
+          <div>
+            <strong>Dr Ahmed Ben Ali</strong>
+            <span>Cardiologie · Tunis</span>
+          </div>
+          <span class="mock__chip">Disponible</span>
+        </div>
+
+        <p class="mock__label">Choisissez un créneau</p>
+        <div class="mock__slots">
+          @for (c of creneaux; track c; let i = $index) {
+            <span [class.mock__slot--on]="i === 2" class="mock__slot">{{ c }}</span>
+          }
+        </div>
+
+        <div class="mock__btn">Confirmer le rendez-vous</div>
+      </div>
+
+      <div class="mock__float mock__float--a">
+        <mat-icon>check_circle</mat-icon>
+        Rendez-vous confirmé
+      </div>
+      <div class="mock__float mock__float--b">
+        <mat-icon>notifications_active</mat-icon>
+        Confirmation par email
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= CHIFFRES ================= -->
+<section class="chiffres">
+  @for (c of chiffres; track c.label) {
+    <div class="chiffre">
+      <mat-icon>{{ c.icone }}</mat-icon>
+      <div>
+        <strong>{{ c.valeur }}</strong>
+        <span>{{ c.label }}</span>
+      </div>
+    </div>
+  }
+</section>
+
+<!-- ================= AVANTAGES ================= -->
+<section class="section">
+  <header class="section__head">
+    <span class="eyebrow">Pourquoi nous choisir</span>
+    <h2>La santé simplifiée, pour tous</h2>
+    <p>Une plateforme pensée pour faciliter la rencontre entre patients et médecins.</p>
+  </header>
+
+  <div class="cards">
+    @for (a of avantages; track a.titre) {
+      <article class="card">
+        <span class="card__icon"><mat-icon>{{ a.icone }}</mat-icon></span>
+        <h3>{{ a.titre }}</h3>
+        <p>{{ a.texte }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<!-- ================= COMMENT CA MARCHE ================= -->
+<section class="section section--alt" id="comment">
+  <header class="section__head">
+    <span class="eyebrow">Comment ça marche</span>
+    <h2>Votre rendez-vous en 3 étapes</h2>
+  </header>
+
+  <div class="steps">
+    @for (e of etapes; track e.numero) {
+      <div class="step">
+        <span class="step__num">{{ e.numero }}</span>
+        <h3>{{ e.titre }}</h3>
+        <p>{{ e.texte }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ================= SPECIALITES ================= -->
+<section class="section" id="specialites">
+  <header class="section__head">
+    <span class="eyebrow">Spécialités</span>
+    <h2>Des médecins dans toutes les spécialités</h2>
+    <p>Médecine générale, pédiatrie, cardiologie et bien d’autres.</p>
+  </header>
+
+  <div class="specs">
+    @for (s of specialites; track s.nom) {
+      <div class="spec">
+        <span class="spec__icon"><mat-icon>{{ s.icone }}</mat-icon></span>
+        <span>{{ s.nom }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ================= CTA MEDECINS ================= -->
+<section class="cta">
+  <div class="cta__inner">
+    <div>
+      <h2>Vous êtes médecin ?</h2>
+      <p>
+        Rejoignez la plateforme, gérez vos disponibilités et vos rendez-vous
+        depuis un espace simple et sécurisé. Votre compte est validé par un administrateur.
+      </p>
+    </div>
+    <a mat-flat-button class="btn btn--light" routerLink="/inscription-medecin">
+      <mat-icon>medical_services</mat-icon>
+      Demander mon inscription
+    </a>
+  </div>
+</section>

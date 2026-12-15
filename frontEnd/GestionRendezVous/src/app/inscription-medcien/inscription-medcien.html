@@ -1,0 +1,473 @@
+
+<div class="page">
+  <mat-card class="card">
+
+    <mat-card-header class="header">
+      <mat-card-title>Inscription Médecin</mat-card-title>
+      <mat-card-subtitle>
+        Créez votre compte, il sera validé par un administrateur.
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      @if (submitted()) {
+
+        <div class="success">
+          <mat-icon class="success-icon">check_circle</mat-icon>
+          <h2>Demande envoyée</h2>
+          <p>
+            Un administrateur va examiner votre dossier.
+            Vous recevrez un email dès qu'il sera traité.
+          </p>
+        </div>
+
+      } @else {
+
+        <mat-stepper
+          [linear]="true"
+          labelPosition="bottom"
+          class="stepper"
+          #stepper
+          (selectionChange)="onStepChange($event.selectedIndex)"
+        >
+
+          <!-- ÉTAPE 1 : INFOS PERSONNELLES -->
+
+          <mat-step [stepControl]="personalForm" label="Infos personnelles">
+
+            <form [formGroup]="personalForm" class="grid">
+
+              <mat-form-field appearance="outline">
+                <mat-label>Nom</mat-label>
+                <input matInput formControlName="nom" placeholder="Ben Ali" />
+
+                @if (personalForm.controls.nom.hasError('required')) {
+                  <mat-error>Nom obligatoire</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Prénom</mat-label>
+                <input matInput formControlName="prenom" placeholder="Ahmed" />
+
+                @if (personalForm.controls.prenom.hasError('required')) {
+                  <mat-error>Prénom obligatoire</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full">
+                <mat-label>Email</mat-label>
+                <input
+                  matInput
+                  type="email"
+                  formControlName="email"
+                  placeholder="dr.ahmed@mail.com"
+                />
+                <mat-icon matSuffix>mail</mat-icon>
+
+                @if (personalForm.controls.email.hasError('required')) {
+                  <mat-error>Email obligatoire</mat-error>
+                } @else if (personalForm.controls.email.hasError('email')) {
+                  <mat-error>Email invalide</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full">
+                <mat-label>Téléphone</mat-label>
+                <input
+                  matInput
+                  type="tel"
+                  formControlName="telephone"
+                  placeholder="20 123 456"
+                />
+                <mat-icon matSuffix>phone</mat-icon>
+
+                @if (personalForm.controls.telephone.hasError('required')) {
+                  <mat-error>Téléphone obligatoire</mat-error>
+                } @else if (personalForm.controls.telephone.hasError('pattern')) {
+                  <mat-error>Numéro invalide</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Mot de passe</mat-label>
+                <input
+                  matInput
+                  [type]="hidePassword() ? 'password' : 'text'"
+                  formControlName="motDePasse"
+                />
+
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="hidePassword.set(!hidePassword())"
+                >
+                  <mat-icon>
+                    {{ hidePassword() ? 'visibility_off' : 'visibility' }}
+                  </mat-icon>
+                </button>
+
+                @if (personalForm.controls.motDePasse.hasError('required')) {
+                  <mat-error>Mot de passe obligatoire</mat-error>
+                } @else if (personalForm.controls.motDePasse.hasError('minlength')) {
+                  <mat-error>Minimum 8 caractères</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Confirmation</mat-label>
+                <input
+                  matInput
+                  [type]="hideConfirmation() ? 'password' : 'text'"
+                  formControlName="confirmation"
+                />
+
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="hideConfirmation.set(!hideConfirmation())"
+                >
+                  <mat-icon>
+                    {{ hideConfirmation() ? 'visibility_off' : 'visibility' }}
+                  </mat-icon>
+                </button>
+
+                @if (personalForm.controls.confirmation.hasError('required')) {
+                  <mat-error>Confirmation obligatoire</mat-error>
+                } @else if (personalForm.controls.confirmation.hasError('mismatch')) {
+                  <mat-error>Les mots de passe ne correspondent pas</mat-error>
+                }
+              </mat-form-field>
+
+            </form>
+
+            <div class="actions end">
+              <button
+                mat-flat-button
+                color="primary"
+                matStepperNext
+                type="button"
+                (click)="personalForm.markAllAsTouched()"
+              >
+                Suivant
+              </button>
+            </div>
+
+          </mat-step>
+
+          <!-- ÉTAPE 2 : INFOS PROFESSIONNELLES -->
+
+          <mat-step [stepControl]="proForm" label="Infos professionnelles">
+
+            <form [formGroup]="proForm" class="grid">
+
+              <mat-form-field appearance="outline" class="full">
+                <mat-label>Numéro d'ordre</mat-label>
+                <input
+                  matInput
+                  formControlName="numeroOrdre"
+                  placeholder="Ex: 12345"
+                />
+                <mat-icon matSuffix>badge</mat-icon>
+
+                @if (proForm.controls.numeroOrdre.hasError('required')) {
+                  <mat-error>Numéro d'ordre obligatoire</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full">
+                <mat-label>Spécialité</mat-label>
+
+                <mat-select formControlName="specialite">
+                  @for (sp of specialites; track sp) {
+                    <mat-option [value]="sp">
+                      {{ sp }}
+                    </mat-option>
+                  }
+                </mat-select>
+
+                @if (proForm.controls.specialite.hasError('required')) {
+                  <mat-error>Spécialité obligatoire</mat-error>
+                }
+              </mat-form-field>
+
+            </form>
+
+            <div class="actions">
+              <button
+                mat-stroked-button
+                matStepperPrevious
+                type="button"
+              >
+                Précédent
+              </button>
+
+              <button
+                mat-flat-button
+                color="primary"
+                matStepperNext
+                type="button"
+                (click)="proForm.markAllAsTouched()"
+              >
+                Suivant
+              </button>
+            </div>
+
+          </mat-step>
+
+          <!-- ÉTAPE 3 : ADRESSE -->
+
+          <mat-step [stepControl]="addressForm" label="Adresse">
+
+            <form [formGroup]="addressForm" class="grid">
+
+              <mat-form-field appearance="outline" class="full">
+                <mat-label>Adresse complète</mat-label>
+                <input
+                  matInput
+                  formControlName="adresseComplete"
+                  placeholder="Rue, immeuble, cabinet..."
+                />
+                <mat-icon matSuffix>home</mat-icon>
+
+                @if (addressForm.controls.adresseComplete.hasError('required')) {
+                  <mat-error>Adresse obligatoire</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- GOUVERNORAT -->
+
+              <mat-form-field appearance="outline">
+                <mat-label>Gouvernorat</mat-label>
+
+                <mat-select formControlName="gouvernorat">
+
+                  <mat-option value="">
+                    Choisir un gouvernorat
+                  </mat-option>
+
+                  @for (g of gouvernorats(); track g.value) {
+                    <mat-option [value]="g.value">
+                      {{ g.label }}
+                    </mat-option>
+                  }
+
+                </mat-select>
+
+                @if (addressForm.controls.gouvernorat.hasError('required')) {
+                  <mat-error>Gouvernorat obligatoire</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- DELEGATION -->
+
+              <mat-form-field appearance="outline">
+                <mat-label>Délégation</mat-label>
+
+                <mat-select
+                  formControlName="delegation"
+                  [disabled]="delegations().length === 0"
+                >
+
+                  <mat-option value="">
+                    Choisir une délégation
+                  </mat-option>
+
+                  @for (d of delegations(); track d.value) {
+                    <mat-option [value]="d.value">
+                      {{ d.label }}
+                    </mat-option>
+                  }
+
+                </mat-select>
+
+                @if (addressForm.controls.delegation.hasError('required')) {
+                  <mat-error>Délégation obligatoire</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- LATITUDE -->
+
+              <mat-form-field appearance="outline">
+                <mat-label>Latitude (optionnel)</mat-label>
+
+                <input
+                  matInput
+                  type="number"
+                  step="any"
+                  formControlName="latitude"
+                  placeholder="36.8065"
+                />
+              </mat-form-field>
+
+              <!-- LONGITUDE -->
+
+              <mat-form-field appearance="outline">
+                <mat-label>Longitude (optionnel)</mat-label>
+
+                <input
+                  matInput
+                  type="number"
+                  step="any"
+                  formControlName="longitude"
+                  placeholder="10.1815"
+                />
+              </mat-form-field>
+
+              <!-- GOOGLE MAPS -->
+
+              <div class="full">
+               <div #mapContainer class="map"></div>
+              </div>
+
+              <!-- POSITION GPS -->
+
+              <div class="full">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="useMyPosition()"
+                >
+                  <mat-icon>my_location</mat-icon>
+                  Utiliser ma position
+                </button>
+              </div>
+
+            </form>
+
+            <div class="actions">
+
+              <button
+                mat-stroked-button
+                matStepperPrevious
+                type="button"
+              >
+                Précédent
+              </button>
+
+              <button
+                mat-flat-button
+                color="primary"
+                matStepperNext
+                type="button"
+                (click)="addressForm.markAllAsTouched()"
+              >
+                Suivant
+              </button>
+
+            </div>
+
+          </mat-step>
+
+          <!-- ÉTAPE 4 : RÉCAPITULATIF -->
+
+          <mat-step label="Récapitulatif">
+
+            <div class="recap">
+
+              <h3>Informations personnelles</h3>
+
+              <dl>
+                <dt>Nom complet</dt>
+                <dd>
+                  {{ personalForm.value.prenom }}
+                  {{ personalForm.value.nom }}
+                </dd>
+
+                <dt>Email</dt>
+                <dd>{{ personalForm.value.email }}</dd>
+
+                <dt>Téléphone</dt>
+                <dd>{{ personalForm.value.telephone }}</dd>
+              </dl>
+
+              <h3>Informations professionnelles</h3>
+
+              <dl>
+                <dt>N° d'ordre</dt>
+                <dd>{{ proForm.value.numeroOrdre }}</dd>
+
+                <dt>Spécialité</dt>
+                <dd>{{ proForm.value.specialite }}</dd>
+              </dl>
+
+              <h3>Adresse</h3>
+
+              <dl>
+                <dt>Adresse complète</dt>
+                <dd>{{ addressForm.value.adresseComplete }}</dd>
+
+                <dt>Gouvernorat</dt>
+                <dd>{{ addressForm.value.gouvernorat }}</dd>
+
+                <dt>Délégation</dt>
+                <dd>{{ addressForm.value.delegation }}</dd>
+
+                @if (
+                  addressForm.value.latitude !== null &&
+                  addressForm.value.longitude !== null
+                ) {
+                  <dt>Coordonnées</dt>
+                  <dd>
+                    {{ addressForm.value.latitude }},
+                    {{ addressForm.value.longitude }}
+                  </dd>
+                }
+
+              </dl>
+
+              @if (errorMessage()) {
+                <div class="alert-ko">
+                  <mat-icon>error</mat-icon>
+                  <span>{{ errorMessage() }}</span>
+                </div>
+              }
+
+            </div>
+
+            <div class="actions">
+
+              <button
+                mat-stroked-button
+                matStepperPrevious
+                type="button"
+                [disabled]="loading()"
+              >
+                Précédent
+              </button>
+
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="submit()"
+                [disabled]="loading()"
+              >
+
+                @if (loading()) {
+                  <mat-spinner
+                    diameter="18"
+                    class="btn-spinner"
+                  ></mat-spinner>
+                  Envoi...
+                } @else {
+                  Soumettre la demande
+                }
+
+              </button>
+
+            </div>
+
+          </mat-step>
+
+        </mat-stepper>
+
+      }
+
+    </mat-card-content>
+
+  </mat-card>
+</div>

@@ -1,0 +1,199 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div class="page-title">
+      <span class="page-eyebrow">Espace administration</span>
+      <h1>Gestion des médecins</h1>
+      <p>Consultez et gérez les demandes d'inscription des médecins.</p>
+    </div>
+
+    <button type="button" class="refresh-btn" (click)="chargerDemandes()">
+      <span aria-hidden="true">↻</span>
+      Actualiser
+    </button>
+  </header>
+
+  <section class="summary" aria-label="Résumé des demandes">
+    <div class="stat-card">
+      <div class="stat-icon" aria-hidden="true">👨‍⚕️</div>
+      <div>
+        <p class="stat-label">Demandes en attente</p>
+        <h2>{{ demandes.length }}</h2>
+      </div>
+    </div>
+  </section>
+
+  @if (message) {
+    <div class="alert success" role="status" aria-live="polite">
+      <span class="alert-icon" aria-hidden="true">✓</span>
+      {{ message }}
+    </div>
+  }
+
+  @if (erreur) {
+    <div class="alert error" role="alert">
+      <span class="alert-icon" aria-hidden="true">!</span>
+      {{ erreur }}
+    </div>
+  }
+
+  <section class="content-card" aria-labelledby="requests-title">
+    <div class="table-header">
+      <div>
+        <span class="section-eyebrow">Suivi des inscriptions</span>
+        <h2 id="requests-title">Demandes d'inscription</h2>
+      </div>
+      <span class="count">{{ demandesFiltrees.length }} demande(s)</span>
+    </div>
+
+    @if (!loading && demandes.length > 0) {
+      <div class="filters">
+        <mat-form-field appearance="outline" class="filter-field search-field">
+          <mat-label>Rechercher un médecin</mat-label>
+          <input
+            matInput
+            type="search"
+            [(ngModel)]="recherche"
+            (ngModelChange)="reinitialiserPage()"
+            placeholder="Nom, e-mail, téléphone, spécialité...">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field specialty-field">
+          <mat-label>Spécialité</mat-label>
+          <mat-select
+            [(ngModel)]="specialiteSelectionnee"
+            (ngModelChange)="reinitialiserPage()">
+            <mat-option value="">Toutes les spécialités</mat-option>
+            @for (specialite of specialites; track specialite) {
+              <mat-option [value]="specialite">
+                {{ specialite }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    }
+
+    @if (loading) {
+      <div class="loading" role="status" aria-live="polite">
+        <span class="loading-indicator" aria-hidden="true"></span>
+        Chargement des demandes...
+      </div>
+    }
+
+    @if (!loading && demandes.length === 0) {
+      <div class="empty">
+        <div class="empty-icon" aria-hidden="true">📋</div>
+        <h3>Aucune demande en attente</h3>
+        <p>Les nouvelles demandes des médecins apparaîtront ici.</p>
+      </div>
+    }
+
+    @if (!loading && demandes.length > 0 && demandesFiltrees.length === 0) {
+      <div class="empty">
+        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <h3>Aucun résultat</h3>
+        <p>Essayez une autre recherche ou choisissez une autre spécialité.</p>
+      </div>
+    }
+
+    @if (!loading && demandesFiltrees.length > 0) {
+      <div
+        class="table-responsive"
+        role="region"
+        aria-label="Liste des demandes de médecins"
+        tabindex="0">
+        <table>
+          <caption>Demandes d'inscription des médecins en attente de traitement</caption>
+          <thead>
+            <tr>
+              <th scope="col">Médecin</th>
+              <th scope="col">Contact</th>
+              <th scope="col">Informations professionnelles</th>
+              <th scope="col">Adresse</th>
+              <th scope="col">Date</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (d of demandesPagees; track d.id) {
+              <tr>
+                <td>
+                  <div class="doctor">
+                    <div class="avatar" aria-hidden="true">
+                      {{ d.utilisateur.prenom.charAt(0) }}
+                    </div>
+
+                    <div class="doctor-details">
+                      <strong>
+                        Dr. {{ d.utilisateur.prenom }}
+                        {{ d.utilisateur.nom }}
+                      </strong>
+                      <small>{{ d.utilisateur.email }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span>{{ d.utilisateur.telephone }}</span>
+                </td>
+
+                <td>
+                  <strong>{{ d.specialite }}</strong>
+                  <small>N° {{ d.numeroOrdre }}</small>
+                </td>
+
+                <td>
+                  <span>{{ d.utilisateur.adresse?.gouvernorat }}</span>
+                  <small>{{ d.utilisateur.adresse?.delegation }}</small>
+                </td>
+
+                <td>
+                  {{ d.dateSoumission | date:'dd/MM/yyyy' }}
+                </td>
+
+                <td>
+                  <span class="status">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    En attente
+                  </span>
+                </td>
+
+                <td>
+                  <div class="actions">
+                    <button
+                      type="button"
+                      class="accept-btn"
+                      [disabled]="traitementId !== null"
+                      (click)="accepter(d.id)">
+                      {{ traitementId === d.id ? '...' : '✓ Accepter' }}
+                    </button>
+
+                    <button
+                      type="button"
+                      class="reject-btn"
+                      [disabled]="traitementId !== null"
+                      (click)="refuser(d.id)">
+                      ✕ Refuser
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="demandesFiltrees.length"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[5, 10, 25]"
+        showFirstLastButtons
+        aria-label="Pagination des demandes de médecins"
+        (page)="changerPage($event)">
+      </mat-paginator>
+    }
+  </section>
+</main>

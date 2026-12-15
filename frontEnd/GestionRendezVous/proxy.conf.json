@@ -1,0 +1,7 @@
+{
+  "/api/municipalities": {
+    "target": "https://tn-municipality-api.vercel.app",
+    "secure": true,
+    "changeOrigin": true
+  }
+}
